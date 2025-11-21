@@ -1,0 +1,104 @@
+<?php include("conexion.php"); ?>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Registro de Personas</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body class="container mt-5">
+
+<h2 class="mb-4">Registro de Personas</h2>
+
+<form id="formPersonas" class="row g-3">
+
+  <!-- Cédula con botón Buscar -->
+  <div class="col-md-6">
+    <label class="form-label">Cédula</label>
+    <div class="input-group">
+      <input type="text" name="cedula" id="cedula" class="form-control" required>
+      <button type="button" id="btnBuscar" class="btn btn-primary">Buscar</button>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <label class="form-label">Nombre</label>
+    <input type="text" name="nombre" id="nombre" class="form-control">
+  </div>
+  <div class="col-md-6">
+    <label class="form-label">Apellido</label>
+    <input type="text" name="apellido" id="apellido" class="form-control">
+  </div>
+  <div class="col-md-6">
+    <label class="form-label">Sexo</label>
+    <select name="sexo" id="sexo" class="form-select">
+      <option value="">Seleccione...</option>
+      <option value="M">Masculino</option>
+      <option value="F">Femenino</option>
+    </select>
+  </div>
+  <div class="col-12">
+    <label class="form-label">Dirección</label>
+    <input type="text" name="direccion" id="direccion" class="form-control">
+  </div>
+
+  <!-- Botones CRUD -->
+  <div class="col-12 d-flex gap-2 mt-3">
+    <button type="button" class="btn btn-success" id="btnGuardar">Guardar</button>
+    <button type="button" class="btn btn-danger" id="btnEliminar">Eliminar</button>
+    <button type="button" class="btn btn-warning" id="btnActualizar">Actualizar</button>
+    <button type="reset" class="btn btn-secondary">Limpiar</button>
+  </div>
+</form>
+
+<!-- Mensajes -->
+<div id="mensaje" class="mt-3"></div>
+
+<script>
+function mostrarMensaje(tipo, texto){
+  let clase = (tipo === "ok") ? "alert-success" : "alert-danger";
+  $("#mensaje").html('<div class="alert '+clase+'">'+texto+'</div>');
+}
+
+function enviarAccion(accion){
+  $.ajax({
+    url: "procesar.php",
+    type: "POST",
+    data: {
+      accion: accion,
+      cedula: $("#cedula").val(),
+      nombre: $("#nombre").val(),
+      apellido: $("#apellido").val(),
+      sexo: $("#sexo").val(),
+      direccion: $("#direccion").val()
+    },
+    dataType: "json",
+    success: function(respuesta){
+      if(respuesta.ok){
+        mostrarMensaje("ok", respuesta.mensaje);
+        if(respuesta.datos){ // si devuelve datos, cargarlos
+          $("#nombre").val(respuesta.datos.nombre);
+          $("#apellido").val(respuesta.datos.apellido);
+          $("#sexo").val(respuesta.datos.sexo);
+          $("#direccion").val(respuesta.datos.direccion);
+        }
+      } else {
+        mostrarMensaje("error", respuesta.mensaje);
+      }
+    }
+  });
+}
+
+// Botón Buscar
+$("#btnBuscar").click(function(){ enviarAccion("buscar"); });
+// Botón Guardar
+$("#btnGuardar").click(function(){ enviarAccion("guardar"); });
+// Botón Eliminar
+$("#btnEliminar").click(function(){ enviarAccion("eliminar"); });
+// Botón Actualizar
+$("#btnActualizar").click(function(){ enviarAccion("actualizar"); });
+</script>
+
+</body>
+</html>
